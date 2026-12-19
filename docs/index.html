@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Tomorrow's Date ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Satisfy&family=Nunito:wght@400;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        overflow-x: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; min-height: 3rem; cursor: pointer; }
+      h1, h2 { font-family: "Satisfy", cursive; font-weight: 400; margin: 0; }
+
+      .page {
+        display: none;
+        min-height: 100dvh;
+        position: relative;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        overflow: hidden;
+      }
+      .page.active { display: flex; animation: pageIn 0.55s ease both; }
+      @keyframes pageIn {
+        from { opacity: 0; transform: translateY(14px) scale(0.99); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .card {
+        position: relative;
+        z-index: 3;
+        width: min(560px, 100%);
+        text-align: center;
+        border-radius: 28px;
+        padding: clamp(28px, 6vw, 44px) clamp(20px, 6vw, 48px);
+      }
+
+      /* ---------- PAGE 1 : Easton transit map ---------- */
+      #page1 { background: #f6efdc; }
+      .map-bg {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+      }
+      #page1 .card {
+        background: rgba(255, 253, 247, 0.97);
+        border: 3px solid #c8102e;
+        box-shadow: 0 14px 34px rgba(60, 45, 10, 0.22);
+      }
+      .route-chip {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: #14304f; color: #fff;
+        font-weight: 900; letter-spacing: 0.14em; font-size: 0.72rem;
+        padding: 8px 14px; border-radius: 999px; margin-bottom: 16px;
+      }
+      .route-chip .dot { width: 10px; height: 10px; border-radius: 50%; background: #ffb81c; flex: none; }
+      #page1 h1 { color: #c8102e; font-size: clamp(2.3rem, 9vw, 3.4rem); line-height: 1.15; }
+      #page1 .sub { color: #5b4a68; font-size: 1.08rem; font-weight: 700; margin: 14px 0 28px; }
+      .buttons {
+        display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-block; padding: 14px 34px; border-radius: 999px; border: none;
+        font-size: 1.15rem; font-weight: 900; color: #fff; background: #ff4d6a;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        touch-action: manipulation; user-select: none;
+      }
+      .btn:hover { background: #ff1f4a; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.25); }
+      .btn-yes { animation: yesPulse 1.8s ease-in-out infinite; }
+      @keyframes yesPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 106, 0.45); }
+        50% { box-shadow: 0 0 0 12px rgba(255, 77, 106, 0); }
+      }
+      .no-slot { display: inline-block; }
+      .btn-no { background: #64748b; position: relative; z-index: 50; white-space: nowrap; }
+      .btn-no:hover { background: #475569; }
+      .btn-no.fleeing { transition: left 0.18s ease, top 0.18s ease, background 0.15s ease; }
+      #noHint { min-height: 1.5em; margin: 20px 0 0; color: #8a6d3b; font-weight: 800; font-size: 0.95rem; }
+
+      /* ---------- PAGE 2 : Aman's Artisan ---------- */
+      #page2 {
+        background:
+          radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255, 183, 77, 0.5), transparent 60%),
+          radial-gradient(ellipse 70% 45% at 85% 100%, rgba(184, 115, 51, 0.35), transparent 65%),
+          radial-gradient(ellipse 60% 40% at 10% 90%, rgba(20, 83, 45, 0.55), transparent 65%),
+          linear-gradient(165deg, #2a1508 0%, #3d1e0a 34%, #173d28 78%, #0e2b1c 100%);
+      }
+      #page2::before {
+        /* glowing textured wall */
+        content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0.5;
+        background-image:
+          radial-gradient(circle at 18% 22%, rgba(255, 196, 110, 0.28) 0 26px, transparent 70px),
+          radial-gradient(circle at 82% 18%, rgba(255, 170, 80, 0.24) 0 22px, transparent 64px),
+          radial-gradient(circle at 70% 78%, rgba(255, 196, 110, 0.18) 0 30px, transparent 84px),
+          radial-gradient(circle at 26% 84%, rgba(255, 170, 80, 0.16) 0 24px, transparent 70px);
+      }
+      #page2::after {
+        /* rich wood floor */
+        content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 17%; z-index: 0;
+        background:
+          repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 92px),
+          linear-gradient(180deg, #5a3418, #38200d);
+        box-shadow: 0 -18px 34px rgba(0,0,0,0.45);
+      }
+      .lanterns { position: absolute; top: 0; left: 0; right: 0; height: 130px; z-index: 1; pointer-events: none; }
+      #page2 .card {
+        background: linear-gradient(180deg, rgba(16, 61, 40, 0.96), rgba(10, 42, 28, 0.97));
+        border: 2px solid #c9973f;
+        box-shadow: 0 0 0 6px rgba(201, 151, 63, 0.15), 0 22px 48px rgba(0,0,0,0.55), inset 0 0 60px rgba(255, 183, 77, 0.08);
+        border-radius: 120px 120px 28px 28px / 90px 90px 28px 28px;
+        padding-top: clamp(40px, 9vw, 58px);
+        color: #fdf3dd;
+      }
+      .eyebrow {
+        letter-spacing: 0.22em; font-size: 0.72rem; font-weight: 900; text-transform: uppercase;
+      }
+      #page2 .eyebrow { color: #e8b45a; }
+      #page2 h2 { color: #ffe9bd; font-size: clamp(2.1rem, 8.5vw, 3.1rem); line-height: 1.2; margin-top: 8px; }
+      #page2 .addr { color: #d9c9a3; font-weight: 700; margin: 8px 0 4px; }
+      .ornament { color: #c9973f; letter-spacing: 0.5em; margin: 14px 0 4px; font-size: 0.85rem; }
+      #page2 .ask { font-size: 1.12rem; font-weight: 800; margin: 12px 0 20px; color: #fff7e6; }
+      .times {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 420px; margin: 0 auto;
+      }
+      .time-btn {
+        padding: 16px 8px; border-radius: 999px; font-size: 1.2rem; font-weight: 900;
+        color: #2a1508; border: 2px solid #e8b45a;
+        background: linear-gradient(180deg, #f6d488, #d99a3d);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.65);
+        transition: transform 0.25s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        touch-action: manipulation; user-select: none;
+      }
+      .time-btn:hover { filter: brightness(1.07); box-shadow: 0 10px 22px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.65); }
+      .time-btn.wrong { filter: saturate(0.45) brightness(0.88); }
+      .time-btn.shaking { animation: shake 0.45s ease; }
+      @keyframes shake {
+        0%, 100% { translate: 0 0; rotate: 0deg; }
+        20% { translate: -7px 0; rotate: -2deg; }
+        40% { translate: 6px 0; rotate: 2deg; }
+        60% { translate: -5px 0; rotate: -1.5deg; }
+        80% { translate: 4px 0; rotate: 1deg; }
+      }
+      #timeMsg { min-height: 1.6em; margin: 20px 0 0; font-weight: 900; color: #ffd98a; font-size: 1.02rem; }
+
+      /* ---------- PAGE 3 : Doomsday ---------- */
+      #page3 {
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(46, 160, 90, 0.35), transparent 60%),
+          radial-gradient(ellipse 65% 45% at 50% 115%, rgba(201, 151, 63, 0.28), transparent 65%),
+          linear-gradient(180deg, #020805 0%, #06170e 45%, #0a2417 100%);
+      }
+      .stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+      .stars i {
+        position: absolute; border-radius: 50%; background: #eafff1;
+        animation: twinkle 2.6s ease-in-out infinite;
+      }
+      @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+      .portal {
+        position: absolute; z-index: 1; left: 50%; top: 46%;
+        width: min(720px, 135vw); aspect-ratio: 1; transform: translate(-50%, -50%);
+        border-radius: 50%; pointer-events: none;
+        border: 3px solid rgba(232, 180, 90, 0.5);
+        box-shadow:
+          0 0 60px rgba(46, 204, 113, 0.35),
+          0 0 140px rgba(201, 151, 63, 0.3),
+          inset 0 0 90px rgba(46, 204, 113, 0.22);
+        animation: portalPulse 4.5s ease-in-out infinite;
+      }
+      .portal::before {
+        content: ""; position: absolute; inset: 14px; border-radius: 50%;
+        border: 1.5px dashed rgba(232, 180, 90, 0.35);
+        animation: spin 60s linear infinite;
+      }
+      @keyframes portalPulse {
+        0%, 100% { box-shadow: 0 0 60px rgba(46,204,113,0.32), 0 0 140px rgba(201,151,63,0.26), inset 0 0 90px rgba(46,204,113,0.2); }
+        50% { box-shadow: 0 0 90px rgba(46,204,113,0.5), 0 0 190px rgba(201,151,63,0.42), inset 0 0 120px rgba(46,204,113,0.32); }
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      #page3 .card {
+        background: linear-gradient(180deg, rgba(8, 32, 20, 0.94), rgba(4, 18, 11, 0.96));
+        border: 2px solid rgba(232, 180, 90, 0.75);
+        box-shadow: 0 24px 54px rgba(0,0,0,0.65), inset 0 0 70px rgba(46, 204, 113, 0.07);
+        color: #eafff1;
+        padding-top: 24px; padding-bottom: 22px;
+      }
+      #page3 .eyebrow { color: #7ee2a8; }
+      #page3 h2 { color: #ffe9bd; font-size: clamp(2.4rem, 9.5vw, 3.4rem); line-height: 1.15; margin-top: 8px; text-shadow: 0 0 26px rgba(232,180,90,0.45); }
+      #page3 .date-line { font-weight: 900; font-size: 1.08rem; color: #c9f5da; margin: 8px 0 16px; }
+      .itinerary { text-align: left; display: grid; gap: 10px; margin-bottom: 16px; }
+      .stop {
+        display: flex; gap: 14px; align-items: flex-start;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(232, 180, 90, 0.35);
+        border-radius: 18px; padding: 12px 16px;
+      }
+      .stop .when {
+        flex: none; font-weight: 900; color: #0a2417; background: linear-gradient(180deg, #f6d488, #d99a3d);
+        border-radius: 12px; padding: 8px 10px; font-size: 0.95rem; text-align: center; min-width: 74px;
+      }
+      .stop h3 { margin: 2px 0 3px; font-size: 1.08rem; color: #fff7e6; }
+      .stop p { margin: 0; color: #b9d9c4; font-weight: 700; font-size: 0.95rem; line-height: 1.45; }
+      .seats { color: #ffd98a; font-weight: 900; }
+      .preview-label { font-size: 0.78rem; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; color: #7ee2a8; margin: 0 0 8px; }
+      .msg-preview {
+        background: rgba(255, 255, 255, 0.07); border: 1.5px dashed rgba(232, 180, 90, 0.55);
+        border-radius: 16px; padding: 12px 16px; font-weight: 700; line-height: 1.5;
+        color: #fdf3dd; margin-bottom: 14px; overflow-wrap: break-word; white-space: pre-line; text-align: left;
+      }
+      .send-btn {
+        display: block; text-decoration: none; text-align: center;
+        width: 100%; padding: 15px 20px; border: none; border-radius: 999px;
+        font-size: 1.18rem; font-weight: 900; color: #08130c;
+        background: linear-gradient(180deg, #8df0b2, #2ecc71);
+        box-shadow: 0 10px 26px rgba(46, 204, 113, 0.4), inset 0 1px 0 rgba(255,255,255,0.7);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        touch-action: manipulation;
+      }
+      .send-btn:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 14px 32px rgba(46,204,113,0.5), inset 0 1px 0 rgba(255,255,255,0.7); }
+      #sendStatus { margin: 10px 0 0; font-weight: 900; color: #8df0b2; }
+      .see-you { margin: 4px 0 0; color: #b9d9c4; font-weight: 700; }
+
+      .confetti-bit {
+        position: fixed; z-index: 90; pointer-events: none; font-size: 22px;
+        animation: fall 2.4s ease-in forwards;
+      }
+      @keyframes fall {
+        0% { transform: translateY(-4vh) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(105vh) rotate(340deg); opacity: 0.15; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page.active, .btn-yes, .portal, .portal::before, .stars i, .time-btn.shaking { animation: none; }
+        .btn-no.fleeing { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ PAGE 1 ============ -->
+    <section class="page active" id="page1" aria-label="The question">
+      <svg class="map-bg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <!-- Delaware River -->
+        <path d="M660,-20 C620,180 700,330 655,520 C615,690 705,860 660,1220"
+              fill="none" stroke="#7fb6d9" stroke-width="64" stroke-linecap="round" opacity="0.75"/>
+        <text x="688" y="830" font-family="Nunito,sans-serif" font-size="21" font-weight="800"
+              fill="#2f6d96" letter-spacing="3" text-anchor="middle"
+              transform="rotate(82 688 830)">DELAWARE RIVER</text>
+
+        <!-- Northampton Street line (red) -->
+        <path d="M-20,470 L920,470" fill="none" stroke="#c8102e" stroke-width="9" stroke-linecap="round"/>
+        <!-- College Hill line (green) -->
+        <path d="M450,470 C430,340 360,240 300,120 L250,-20" fill="none" stroke="#1e8a4c" stroke-width="9" stroke-linecap="round"/>
+        <!-- South Side line (orange) -->
+        <path d="M450,470 C440,620 380,760 320,900 L270,1220" fill="none" stroke="#f07818" stroke-width="9" stroke-linecap="round"/>
+        <!-- Phillipsburg line (purple) -->
+        <path d="M450,470 C560,470 640,470 760,470 L920,470" fill="none" stroke="#7b3fa0" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 16"/>
+        <!-- diagonal line (navy) -->
+        <path d="M-20,180 C180,300 330,390 450,470 C580,555 720,700 920,820" fill="none" stroke="#14304f" stroke-width="9" stroke-linecap="round"/>
+
+        <!-- stations -->
+        <g fill="#fffdf7" stroke-width="6">
+          <circle cx="120" cy="470" r="13" stroke="#c8102e"/>
+          <circle cx="280" cy="470" r="13" stroke="#c8102e"/>
+          <circle cx="450" cy="470" r="19" stroke="#14304f" stroke-width="8"/>
+          <circle cx="575" cy="470" r="13" stroke="#c8102e"/>
+          <circle cx="770" cy="470" r="15" stroke="#7b3fa0"/>
+          <circle cx="330" cy="225" r="13" stroke="#1e8a4c"/>
+          <circle cx="272" cy="80" r="13" stroke="#1e8a4c"/>
+          <circle cx="395" cy="700" r="13" stroke="#f07818"/>
+          <circle cx="325" cy="905" r="13" stroke="#f07818"/>
+          <circle cx="205" cy="330" r="13" stroke="#14304f"/>
+          <circle cx="690" cy="645" r="13" stroke="#14304f"/>
+        </g>
+
+        <!-- labels -->
+        <g font-family="Nunito,sans-serif" font-weight="800" fill="#2b2b3a">
+          <text x="450" y="425" font-size="27" text-anchor="middle">Centre Square</text>
+          <text x="450" y="366" font-size="20" text-anchor="middle" fill="#c8102e" letter-spacing="4">EASTON, PA</text>
+          <text x="120" y="430" font-size="21" text-anchor="middle">Northampton St</text>
+          <text x="575" y="430" font-size="21" text-anchor="middle">3rd St</text>
+          <text x="770" y="425" font-size="23" text-anchor="middle">Phillipsburg</text>
+          <text x="350" y="218" font-size="22">College Hill</text>
+          <text x="292" y="74" font-size="21">Lafayette</text>
+          <text x="418" y="708" font-size="22">South Side</text>
+          <text x="348" y="913" font-size="21">St. Luke's</text>
+          <text x="120" y="318" font-size="21">West Ward</text>
+          <text x="712" y="652" font-size="21">Forks Twp</text>
+          <text x="450" y="1120" font-size="19" text-anchor="middle" fill="#8a7a55" letter-spacing="3">✦ NEXT STOP: TOMORROW ✦</text>
+        </g>
+        <!-- star marker at Centre Square -->
+        <text x="450" y="480" font-size="22" text-anchor="middle" fill="#14304f">✦</text>
+      </svg>
+
+      <div class="card">
+        <span class="route-chip"><span class="dot"></span>TOMORROW · SAT, DEC 19</span>
+        <h1>Would you like to go out with me tomorrow?</h1>
+        <p class="sub">Next stop: a really good night. ✨</p>
+        <div class="buttons">
+          <button class="btn btn-yes" id="yesBtn" type="button">Yes! ✨</button>
+          <span class="no-slot" id="noSlot">
+            <button class="btn btn-no" id="noBtn" type="button">No 😢</button>
+          </span>
+        </div>
+        <p id="noHint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 2 ============ -->
+    <section class="page" id="page2" aria-label="Dinner">
+      <svg class="lanterns" viewBox="0 0 900 130" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g stroke="rgba(232,180,90,0.55)" stroke-width="2">
+          <line x1="90" y1="0" x2="90" y2="52"/><line x1="250" y1="0" x2="250" y2="30"/>
+          <line x1="450" y1="0" x2="450" y2="64"/><line x1="650" y1="0" x2="650" y2="30"/>
+          <line x1="810" y1="0" x2="810" y2="52"/>
+        </g>
+        <g>
+          <circle cx="90" cy="68" r="17" fill="#ffb84d" opacity="0.95"/>
+          <circle cx="250" cy="44" r="13" fill="#ff9d5c" opacity="0.95"/>
+          <circle cx="450" cy="82" r="19" fill="#ffd98a"/>
+          <circle cx="650" cy="44" r="13" fill="#ff9d5c" opacity="0.95"/>
+          <circle cx="810" cy="68" r="17" fill="#ffb84d" opacity="0.95"/>
+          <circle cx="90" cy="68" r="34" fill="#ffb84d" opacity="0.18"/>
+          <circle cx="450" cy="82" r="40" fill="#ffd98a" opacity="0.2"/>
+          <circle cx="810" cy="68" r="34" fill="#ffb84d" opacity="0.18"/>
+        </g>
+      </svg>
+
+      <div class="card">
+        <p class="eyebrow">First stop · Dinner</p>
+        <h2>Aman's Artisan Indian Cuisine</h2>
+        <p class="addr">336 Northampton St · Easton, PA</p>
+        <p class="ornament">✦ ✦ ✦</p>
+        <p class="ask">Yay! 🎉 Now — what time should we meet?</p>
+        <div class="times" id="times">
+          <button class="time-btn" type="button" data-time="5:00 PM">5:00 PM</button>
+          <button class="time-btn" type="button" data-time="5:15 PM">5:15 PM</button>
+          <button class="time-btn" type="button" data-time="5:30 PM">5:30 PM</button>
+          <button class="time-btn" type="button" data-time="6:00 PM">6:00 PM</button>
+        </div>
+        <p id="timeMsg" aria-live="polite">Pick the right one… 😉</p>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 3 ============ -->
+    <section class="page" id="page3" aria-label="It's a date">
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <div class="portal" aria-hidden="true"></div>
+
+      <div class="card">
+        <p class="eyebrow">✦ It's officially a date ✦</p>
+        <h2>See you tomorrow!</h2>
+        <p class="date-line">Saturday, December 19, 2026</p>
+
+        <div class="itinerary">
+          <div class="stop">
+            <span class="when">5:30 PM</span>
+            <div>
+              <h3>🍛 Dinner at Aman's Artisan</h3>
+              <p>Indian Cuisine · 336 Northampton St, Easton, PA</p>
+            </div>
+          </div>
+          <div class="stop">
+            <span class="when">7:00 PM</span>
+            <div>
+              <h3>🎬 Avengers: Doomsday</h3>
+              <p>Regal Northampton · <span class="seats">Seats C3 &amp; C4</span></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="preview-label">Your answer to Amir</p>
+        <div class="msg-preview" id="msgPreview"></div>
+        <a class="send-btn" id="sendBtn" href="sms:?&amp;body=">Text Amir my answer ✨</a>
+        <p id="sendStatus">Opens your messages — just pick Amir ✨</p>
+        <p class="see-you">Can't wait. ✨</p>
+      </div>
+    </section>
+
+    <script>
+      // ---- tracked results (sent back to Amir only when she taps Send) ----
+      var state = {
+        noAttempts: 0,        // times she tried to hover/tap the runaway No
+        wrongTimes: [],       // wrong dinner times, in the order guessed
+        saidYes: false,
+        pickedTime: null
+      };
+
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function showPage(id) {
+        document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function confetti(chars) {
+        if (reducedMotion) return;
+        for (var i = 0; i < 42; i++) {
+          var bit = document.createElement("span");
+          bit.className = "confetti-bit";
+          bit.textContent = chars[i % chars.length];
+          bit.style.left = Math.random() * 96 + "vw";
+          bit.style.top = "-4vh";
+          bit.style.fontSize = 16 + Math.random() * 18 + "px";
+          bit.style.animationDelay = Math.random() * 0.7 + "s";
+          document.body.appendChild(bit);
+          (function (el) { setTimeout(function () { el.remove(); }, 3400); })(bit);
+        }
+      }
+
+      // ================= PAGE 1 : runaway No =================
+      var yesBtn = document.getElementById("yesBtn");
+      var noBtn = document.getElementById("noBtn");
+      var noSlot = document.getElementById("noSlot");
+      var noHint = document.getElementById("noHint");
+
+      var noHints = [
+        "Oops — it ran away! 🙈",
+        "That button is shy. Try the pink one ✨",
+        "Nope, still too slow! 😄",
+        "It's never going to let you. ✨",
+        "The map says yes. Just saying. 🗺️"
+      ];
+
+      // Reserve the No button's space so the card doesn't jump when it flees.
+      function reserveNoSlot() {
+        if (noBtn.style.position !== "fixed") {
+          noSlot.style.width = noBtn.offsetWidth + "px";
+          noSlot.style.height = noBtn.offsetHeight + "px";
+        }
+      }
+      reserveNoSlot();
+
+      var lastDodgeAt = 0;
+      function moveNoButton(countIt) {
+        var now = Date.now();
+        // One approach = one attempt (hover then tap shouldn't double-count).
+        if (countIt && now - lastDodgeAt > 600) {
+          state.noAttempts++;
+          noHint.textContent = noHints[Math.min(state.noAttempts - 1, noHints.length - 1)];
+        }
+        lastDodgeAt = now;
+
+        var pad = 12;
+        var w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+        var maxX = Math.max(pad, window.innerWidth - w - pad);
+        var maxY = Math.max(pad, window.innerHeight - h - pad);
+        var yes = yesBtn.getBoundingClientRect();
+        var card = document.querySelector("#page1 .card").getBoundingClientRect();
+
+        function overlaps(r, margin) {
+          return x < r.right + margin && x + w > r.left - margin &&
+                 y < r.bottom + margin && y + h > r.top - margin;
+        }
+        var x = pad, y = pad, tries = 0;
+        // Prefer landing clear of the whole card; never cover the Yes button.
+        do {
+          x = pad + Math.random() * Math.max(0, maxX - pad);
+          y = pad + Math.random() * Math.max(0, maxY - pad);
+          tries++;
+        } while (tries < 80 && (overlaps(card, 10) || overlaps(yes, 24)));
+        if (overlaps(yes, 24)) { x = pad; y = pad; }
+
+        noBtn.classList.add("fleeing");
+        noBtn.style.position = "fixed";
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+        noBtn.style.transform = "none";
+        noBtn.style.margin = "0";
+      }
+
+      noBtn.addEventListener("mouseenter", function () { moveNoButton(true); });
+      noBtn.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        moveNoButton(true);
+      });
+      noBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        moveNoButton(true);
+      });
+      noBtn.addEventListener("focus", function () { moveNoButton(true); });
+
+      window.addEventListener("resize", function () {
+        reserveNoSlot();
+        if (noBtn.style.position === "fixed" &&
+            document.getElementById("page1").classList.contains("active")) {
+          moveNoButton(false);
+        }
+      });
+
+      yesBtn.addEventListener("click", function () {
+        state.saidYes = true;
+        noBtn.style.display = "none";
+        confetti(["✨", "⭐", "🎉", "🌟"]);
+        showPage("page2");
+      });
+
+      // ================= PAGE 2 : pick the time =================
+      var CORRECT_TIME = "5:30 PM";
+      var timeMsg = document.getElementById("timeMsg");
+      var wrongMsgs = [
+        "Nope 🙈 try again!",
+        "So close… but not that one ✨",
+        "Hmm, the reservation says otherwise 😉",
+        "Still not it — you've got this! ✨",
+        "The naan will get cold at that time 😄"
+      ];
+      var shrinkCount = {};
+
+      document.querySelectorAll(".time-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var t = btn.getAttribute("data-time");
+          if (t === CORRECT_TIME) {
+            state.pickedTime = t;
+            timeMsg.textContent = "That's the one! ✨";
+            confetti(["✨", "🪔", "🎉", "⭐"]);
+            buildMessage();
+            setTimeout(function () { showPage("page3"); }, reducedMotion ? 60 : 650);
+            return;
+          }
+          state.wrongTimes.push(t);
+          timeMsg.textContent = wrongMsgs[Math.min(state.wrongTimes.length - 1, wrongMsgs.length - 1)];
+          btn.classList.add("wrong");
+          shrinkCount[t] = (shrinkCount[t] || 0) + 1;
+          var scale = Math.max(0.85, 1 - shrinkCount[t] * 0.06);
+          btn.style.transform = "scale(" + scale + ")";
+          btn.classList.remove("shaking");
+          void btn.offsetWidth; // restart the shake
+          btn.classList.add("shaking");
+        });
+      });
+
+      // ================= PAGE 3 : message + send =================
+      // Stars
+      (function makeStars() {
+        var box = document.getElementById("stars");
+        for (var i = 0; i < 110; i++) {
+          var s = document.createElement("i");
+          var size = 1 + Math.random() * 2.6;
+          s.style.width = size + "px";
+          s.style.height = size + "px";
+          s.style.left = Math.random() * 100 + "%";
+          s.style.top = Math.random() * 100 + "%";
+          s.style.animationDelay = (Math.random() * 2.6) + "s";
+          box.appendChild(s);
+        }
+      })();
+
+      function playfulLine() {
+        var bits = [];
+        if (state.noAttempts > 0) {
+          bits.push("tried to catch the No button " + state.noAttempts +
+            (state.noAttempts === 1 ? " time" : " times"));
+        }
+        if (state.wrongTimes.length > 0) {
+          var short = state.wrongTimes.map(function (t) { return t.replace(" PM", ""); });
+          bits.push("guessed " + short.join(", ") + " before 5:30");
+        }
+        if (!bits.length) return "";
+        return "\n(I " + bits.join(" and ") + " 😅)";
+      }
+
+      // Prefilled text, no recipient embedded — she picks Amir herself.
+      // encodeURIComponent handles the emojis, line breaks, and the & in C3 & C4.
+      function buildMessage() {
+        var msg =
+          "Yes! ✨\n" +
+          "Dinner at Aman's Artisan at 5:30 PM, then Avengers: Doomsday at 7:00 PM " +
+          "at Regal Northampton — seats C3 & C4.\n" +
+          "See you tomorrow! ✨" +
+          playfulLine();
+        document.getElementById("msgPreview").textContent = msg;
+        document.getElementById("sendBtn").href = "sms:?&body=" + encodeURIComponent(msg);
+        return msg;
+      }
+    </script>
+  </body>
+</html>
